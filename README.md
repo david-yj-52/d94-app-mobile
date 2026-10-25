@@ -4,12 +4,19 @@ Android와 iOS를 함께 지원하는 Expo + React Native 앱입니다. 웹 프�
 
 ## 시작
 
+개발용 앱은 처음 한 번만 에뮬레이터에 빌드·설치합니다.
+
 ```bash
-npm install
-npm start
+npx eas-cli@latest build --platform android --profile development
 ```
 
-Expo Go 앱으로 QR 코드를 스캔하거나 `npm run android` / `npm run ios`로 시뮬레이터에서 실행합니다. iOS 네이티브 빌드와 시뮬레이터 실행은 macOS 환경이 필요합니다.
+빌드 완료 링크에서 APK를 받아 에뮬레이터에 설치합니다. 이후 일상 개발은 아래처럼 Metro를 실행하고 코드를 저장하면 Fast Refresh로 화면이 갱신됩니다.
+
+```bash
+npx expo start --dev-client
+```
+
+실행 중인 에뮬레이터에서 터미널의 `a` 키를 누르면 개발용 앱이 열립니다. TypeScript/JavaScript 화면 코드만 바꿀 때는 APK를 다시 빌드할 필요가 없습니다. 네이티브 모듈이나 `app.json` 설정을 바꾸면 개발용 앱을 다시 빌드해야 합니다. iOS 네이티브 빌드와 시뮬레이터 실행은 macOS 환경이 필요합니다.
 
 ## 폴더 구성
 
