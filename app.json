@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "David 94",
+    "slug": "david-94",
+    "scheme": "d94app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.tshinc.d94appmobile",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.tshinc.d94appmobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "d7915df2-22ce-4f83-9011-2a8af7fcbf23"
+      }
+    },
+    "owner": "davidkim0502"
+  }
+}
