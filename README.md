@@ -54,6 +54,7 @@ npx eas-cli@latest submit --profile production --platform all
 앱은 네이티브 Google 로그인으로 받은 ID 토큰을 d94-query `POST /v1/auth/oauth/google` 로 보낸다. 가입·계정 연결 분기는 웹 소셜 로그인과 같다. 클라이언트 ID 는 비밀값이 아니다.
 
 1. d94-web 과 같은 Google Cloud 프로젝트에 iOS 클라이언트(Bundle ID `com.tshinc.d94appmobile`)와 Android 클라이언트(패키지 `com.tshinc.d94appmobile` + 서명 키 SHA-1, `npx eas-cli credentials` 에서 확인. Play 배포 시 앱 서명 키 SHA-1 도)를 만든다.
+   - 등록된 Android 클라이언트 `d94_mobile`: EAS 키 SHA-1 `AC:EC:4F:57:48:F7:9C:DA:47:EF:44:DB:79:8B:9C:53:79:4F:B5:03` (공개 지문, 비밀값 아님). 키가 바뀌거나 Play 앱 서명 키를 쓰면 클라이언트를 하나 더 만든다.
 2. `src/features/auth/session.ts` 의 `GOOGLE_WEB_CLIENT_ID`(= d94-web `AUTH_GOOGLE_ID`)와 `GOOGLE_IOS_CLIENT_ID` 를 채운다. 비어 있으면 버튼이 숨겨진다.
 3. `app.json` `plugins` 에 `["@react-native-google-signin/google-signin", { "iosUrlScheme": "com.googleusercontent.apps.<iOS 클라이언트 ID 앞부분>" }]` 를 추가한다(값 없이 넣으면 빌드가 실패한다).
 4. d94-query 서버 `.env` 에 `OAUTH_GOOGLE_CLIENT_IDS=<Web 클라이언트 ID>` 를 넣고 재배포한다.
