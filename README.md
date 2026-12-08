@@ -49,6 +49,16 @@ npx eas-cli@latest submit --profile production --platform all
 
 스토어 배포 전 Apple Developer 및 Google Play Console 계정, 앱 서명/스토어 자격 증명, 앱 아이콘·스플래시 이미지, 개인정보처리방침이 필요합니다. `app.json`의 iOS Bundle ID와 Android package 이름은 스토어 등록 후에는 변경이 어려우므로 실제 조직의 고유 식별자로 확정해야 합니다. EAS 프로젝트 연결은 `eas build:configure`를 실행할 때 진행합니다.
 
+## Google 로그인 설정
+
+앱은 네이티브 Google 로그인으로 받은 ID 토큰을 d94-query `POST /v1/auth/oauth/google` 로 보낸다. 가입·계정 연결 분기는 웹 소셜 로그인과 같다. 클라이언트 ID 는 비밀값이 아니다.
+
+1. d94-web 과 같은 Google Cloud 프로젝트에 iOS 클라이언트(Bundle ID `com.tshinc.d94appmobile`)와 Android 클라이언트(패키지 `com.tshinc.d94appmobile` + 서명 키 SHA-1, `npx eas-cli credentials` 에서 확인. Play 배포 시 앱 서명 키 SHA-1 도)를 만든다.
+2. `src/features/auth/session.ts` 의 `GOOGLE_WEB_CLIENT_ID`(= d94-web `AUTH_GOOGLE_ID`)와 `GOOGLE_IOS_CLIENT_ID` 를 채운다. 비어 있으면 버튼이 숨겨진다.
+3. `app.json` `plugins` 에 `["@react-native-google-signin/google-signin", { "iosUrlScheme": "com.googleusercontent.apps.<iOS 클라이언트 ID 앞부분>" }]` 를 추가한다(값 없이 넣으면 빌드가 실패한다).
+4. d94-query 서버 `.env` 에 `OAUTH_GOOGLE_CLIENT_IDS=<Web 클라이언트 ID>` 를 넣고 재배포한다.
+5. 네이티브 모듈이 추가됐으므로 개발용 앱을 다시 빌드한다.
+
 ## 현재 범위
 
-초기 화면에 `David 94` 워드마크만 표시합니다. 백엔드 연결, 로그인, 앱 내 기능 및 스토어 자격 증명은 아직 설정하지 않았습니다.
+이메일 로그인·회원가입, Google 로그인(설정 후 활성), 가로 모드, 각 기능 화면(Docs·Life Metric·PDF 학습·Ayaan·인프라·CIRA)을 제공합니다. 스토어 자격 증명은 아직 설정하지 않았습니다.

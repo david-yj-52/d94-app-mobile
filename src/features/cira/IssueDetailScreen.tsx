@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { api, errorMessage, type ApiResponse } from '../../shared/api';
-import { Button, Chip, colors, ui } from '../../shared/ui';
+import { Button, Chip, colors, Overlay, ui } from '../../shared/ui';
 import type { RootStackParamList } from '../../navigation';
 import { NoteView } from '../docs/NoteView';
 import { createComment, deleteComment, getComments, updateComment } from './api/comments';
@@ -149,9 +149,7 @@ export function IssueDetailScreen({ route, navigation }: NativeStackScreenProps<
         <Text style={[ui.error, { textAlign: 'center' }]}>이슈 삭제</Text>
       </Pressable>
 
-      <Modal visible={statusSheet} transparent animationType="slide" onRequestClose={() => setStatusSheet(false)}>
-        <Pressable style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.35)' }} onPress={() => setStatusSheet(false)}>
-          <View style={[ui.card, { borderBottomLeftRadius: 0, borderBottomRightRadius: 0, paddingBottom: 32 }]}>
+      <Overlay bottom visible={statusSheet} onClose={() => setStatusSheet(false)}>
             <Text style={ui.h2}>상태 변경</Text>
             {transitions.data?.length === 0 && <Text style={ui.muted}>옮길 수 있는 상태가 없습니다.</Text>}
             {transitions.data?.map((t) => (
@@ -159,9 +157,7 @@ export function IssueDetailScreen({ route, navigation }: NativeStackScreenProps<
                 <Text style={[ui.text, { color: t.colorCd ?? colors.text }]}>{t.statusNm}</Text>
               </Pressable>
             ))}
-          </View>
-        </Pressable>
-      </Modal>
+      </Overlay>
     </ScrollView>
   );
 }

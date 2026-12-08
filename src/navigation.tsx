@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator, type NativeStackScreenProps } from '@react-navigation/native-stack';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import { LoginScreen } from './features/auth/LoginScreen';
+import { LoginScreen, RegisterScreen } from './features/auth/LoginScreen';
 import { restoreSession, useSession } from './features/auth/session';
 import { HomeScreen } from './screens/HomeScreen';
 import { InterfaceTestScreen } from './features/interfaceTest/InterfaceTestScreen';
@@ -20,8 +20,8 @@ import { DocsFoldersScreen, DocsHomeScreen, DocsTasksScreen, NoteDetailScreen } 
 
 export type RootStackParamList = {
   Login: undefined;
+  Register: undefined;
   Home: undefined;
-  ComingSoon: { title: string; step: number };
   InterfaceTest: undefined;
   LifeMetric: undefined;
   MetricCreate: undefined;
@@ -47,14 +47,6 @@ export type RootStackParamList = {
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-function ComingSoonScreen({ route }: NativeStackScreenProps<RootStackParamList, 'ComingSoon'>) {
-  return (
-    <View style={styles.center}>
-      <Text style={styles.soon}>준비 중 (Step {route.params.step} 예정)</Text>
-    </View>
-  );
-}
-
 /** Auth Gate: 세션 상태로 화면 묶음을 바꾼다 → 로그아웃·refresh 실패 시 스택이 자동으로 초기화된다 */
 export function RootNavigator() {
   const session = useSession();
@@ -76,7 +68,6 @@ export function RootNavigator() {
         {session.status === 'signedIn' ? (
           <>
             <Stack.Screen name="Home" component={HomeScreen} options={{ headerShown: false }} />
-            <Stack.Screen name="ComingSoon" component={ComingSoonScreen} options={({ route }) => ({ title: route.params.title })} />
             <Stack.Screen name="InterfaceTest" component={InterfaceTestScreen} options={{ title: '인터페이스 테스트' }} />
             <Stack.Screen name="LifeMetric" component={LifeMetricScreen} options={{ title: 'Life Metric' }} />
             <Stack.Screen name="MetricCreate" component={MetricCreateScreen} options={{ title: '새 지표' }} />
@@ -100,7 +91,10 @@ export function RootNavigator() {
             <Stack.Screen name="CiraIssue" component={IssueDetailScreen} options={({ route }) => ({ title: route.params.issueKey || '이슈' })} />
           </>
         ) : (
-          <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
+          <>
+            <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
+            <Stack.Screen name="Register" component={RegisterScreen} options={{ headerShown: false }} />
+          </>
         )}
       </Stack.Navigator>
     </NavigationContainer>
@@ -109,5 +103,4 @@ export function RootNavigator() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#f8fafc' },
-  soon: { color: '#64748b', fontSize: 15 },
 });

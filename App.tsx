@@ -10,7 +10,8 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <SafeAreaProvider>
-        <SafeAreaView style={{ flex: 1, backgroundColor: '#f8fafc' }}>
+        {/* 위쪽 inset 은 네이티브 헤더(또는 헤더 없는 화면 자신)가 맡는다. 가로 모드 노치는 좌우로 막는다 */}
+        <SafeAreaView style={{ flex: 1, backgroundColor: '#f8fafc' }} edges={['left', 'right', 'bottom']}>
           <StatusBar style="dark" />
           <RootNavigator />
         </SafeAreaView>

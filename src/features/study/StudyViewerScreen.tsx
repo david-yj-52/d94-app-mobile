@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { errorMessage } from '../../shared/api';
-import { Button, Chip, colors, ui } from '../../shared/ui';
+import { Button, Chip, colors, Overlay, ui } from '../../shared/ui';
 import type { RootStackParamList } from '../../navigation';
 import {
   createStudyAnnotation,
@@ -169,9 +169,7 @@ export function StudyViewerScreen({ route, navigation }: NativeStackScreenProps<
       )}
 
       {/* 노트·단어장 입력 */}
-      <Modal visible={!!form} transparent animationType="fade" onRequestClose={() => setForm(null)}>
-        <View style={{ flex: 1, justifyContent: 'center', padding: 24, backgroundColor: 'rgba(0,0,0,0.4)' }}>
-          <View style={ui.card}>
+      <Overlay visible={!!form} backdropClose={false} onClose={() => setForm(null)}>
             <Text style={ui.h2}>{form?.kind === 'note' ? '노트' : `단어장: ${anchor?.text.trim()}`}</Text>
             <TextInput style={[ui.input, { minHeight: 80 }]} multiline autoFocus value={form?.text ?? ''}
               placeholder={form?.kind === 'note' ? '메모' : '뜻'} onChangeText={(t) => setForm((f) => (f ? { ...f, text: t } : f))} />
@@ -180,19 +178,13 @@ export function StudyViewerScreen({ route, navigation }: NativeStackScreenProps<
                 onPress={() => (form?.kind === 'note' ? annotate.mutate({ color: 'yellow', note: form.text.trim() }) : addTerm.mutate(form!.text.trim()))} />
               <Button title="취소" variant="secondary" onPress={() => setForm(null)} />
             </View>
-          </View>
-        </View>
-      </Modal>
+      </Overlay>
 
-      <Modal visible={!!tip} transparent animationType="fade" onRequestClose={() => setTermTip(null)}>
-        <Pressable style={{ flex: 1, justifyContent: 'center', padding: 24, backgroundColor: 'rgba(0,0,0,0.4)' }} onPress={() => setTermTip(null)}>
-          <View style={ui.card}>
-            <Text style={ui.h2}>{tip?.term}</Text>
-            <Text style={ui.text}>{tip?.definition}</Text>
-            <Text style={ui.muted}>{tip?.scope === 'GLOBAL' ? '전체 문서' : '이 문서'}</Text>
-          </View>
-        </Pressable>
-      </Modal>
+      <Overlay visible={!!tip} onClose={() => setTermTip(null)}>
+        <Text style={ui.h2}>{tip?.term}</Text>
+        <Text style={ui.text}>{tip?.definition}</Text>
+        <Text style={ui.muted}>{tip?.scope === 'GLOBAL' ? '전체 문서' : '이 문서'}</Text>
+      </Overlay>
 
       {dictWord && <DictionarySheet word={dictWord} onClose={() => setDictWord(null)} />}
 
