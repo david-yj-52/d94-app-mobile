@@ -18,6 +18,18 @@ npx expo start --dev-client
 
 실행 중인 에뮬레이터에서 터미널의 `a` 키를 누르면 개발용 앱이 열립니다. TypeScript/JavaScript 화면 코드만 바꿀 때는 APK를 다시 빌드할 필요가 없습니다. 네이티브 모듈이나 `app.json` 설정을 바꾸면 개발용 앱을 다시 빌드해야 합니다. iOS 네이티브 빌드와 시뮬레이터 실행은 macOS 환경이 필요합니다.
 
+### 로컬 빌드 (EAS 대기열 없이)
+
+Android Studio·SDK(`~/Library/Android/sdk`, `ANDROID_HOME`)가 있으면 이 Mac에서 바로 빌드해 에뮬레이터나 USB 연결 폰에 설치한다. 첫 빌드 약 10분, 이후 Gradle 캐시로 수 분.
+
+```bash
+npm run android                       # = expo run:android (android/ 생성 → 빌드 → 설치)
+npx expo run:android --device         # 연결된 기기 선택
+npx expo start --dev-client           # 이후 JS 수정은 Metro + Fast Refresh
+```
+
+`android/` 는 `app.json` 에서 생성되는 폴더라 커밋하지 않는다. 로컬 빌드는 debug 키로 서명되므로 EAS 빌드 앱을 덮어쓸 수 없고(먼저 삭제), Google 로그인에는 debug 키 SHA-1 로 Android 클라이언트를 따로 등록해야 한다(아래).
+
 ## 폴더 구성
 
 ```text
@@ -54,7 +66,7 @@ npx eas-cli@latest submit --profile production --platform all
 앱은 네이티브 Google 로그인으로 받은 ID 토큰을 d94-query `POST /v1/auth/oauth/google` 로 보낸다. 가입·계정 연결 분기는 웹 소셜 로그인과 같다. 클라이언트 ID 는 비밀값이 아니다.
 
 1. d94-web 과 같은 Google Cloud 프로젝트에 iOS 클라이언트(Bundle ID `com.tshinc.d94appmobile`)와 Android 클라이언트(패키지 `com.tshinc.d94appmobile` + 서명 키 SHA-1, `npx eas-cli credentials` 에서 확인. Play 배포 시 앱 서명 키 SHA-1 도)를 만든다.
-   - 등록된 Android 클라이언트 `d94_mobile`: EAS 키 SHA-1 `AC:EC:4F:57:48:F7:9C:DA:47:EF:44:DB:79:8B:9C:53:79:4F:B5:03` (공개 지문, 비밀값 아님). 키가 바뀌거나 Play 앱 서명 키를 쓰면 클라이언트를 하나 더 만든다.
+   - 등록된 Android 클라이언트 `d94_mobile`: EAS 키 SHA-1 `AC:EC:4F:57:48:F7:9C:DA:47:EF:44:DB:79:8B:9C:53:79:4F:B5:03` (공개 지문, 비밀값 아님). 로컬 debug 빌드용은 `5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25` (`android/app/debug.keystore`, Expo 템플릿 공용 debug 키). 키가 바뀌거나 Play 앱 서명 키를 쓰면 클라이언트를 하나 더 만든다.
 2. `src/features/auth/session.ts` 의 `GOOGLE_WEB_CLIENT_ID`(= d94-web `AUTH_GOOGLE_ID`)와 `GOOGLE_IOS_CLIENT_ID` 를 채운다. 비어 있으면 버튼이 숨겨진다.
 3. `app.json` `plugins` 에 `["@react-native-google-signin/google-signin", { "iosUrlScheme": "com.googleusercontent.apps.<iOS 클라이언트 ID 앞부분>" }]` 를 추가한다(값 없이 넣으면 빌드가 실패한다).
 4. d94-query 서버 `.env` 에 `OAUTH_GOOGLE_CLIENT_IDS=<Web 클라이언트 ID>` 를 넣고 재배포한다.
