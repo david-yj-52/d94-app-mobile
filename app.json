@@ -29,6 +29,17 @@
         "projectId": "d7915df2-22ce-4f83-9011-2a8af7fcbf23"
       }
     },
-    "owner": "davidkim0502"
+    "owner": "davidkim0502",
+    "plugins": [
+      "expo-secure-store",
+      "react-native-quick-crypto",
+      "expo-status-bar"
+    ],
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/d7915df2-22ce-4f83-9011-2a8af7fcbf23"
+    }
   }
 }
