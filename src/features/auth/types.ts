@@ -23,4 +23,6 @@ export interface LoginResponse {
     accessToken: string;
     tokenType: string;
     expiresIn: number;
+    /** 소셜 로그인(/v1/auth/oauth/**) 응답에만 본문으로 온다 */
+    refreshToken?: string;
 }

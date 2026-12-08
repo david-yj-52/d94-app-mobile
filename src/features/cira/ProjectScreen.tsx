@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { errorMessage } from '../../shared/api';
-import { Button, Chip, colors, ui } from '../../shared/ui';
+import { Button, Chip, colors, Overlay, ui } from '../../shared/ui';
 import type { RootStackParamList } from '../../navigation';
 import { getIssueTypes } from '../docs/api';
 import { getBoardDetail, getBoards, moveIssue } from './api/boards';
@@ -151,6 +151,9 @@ function BoardTab({ projectId, nav }: { projectId: string; nav: Nav }) {
   if (boards.isLoading || board.isLoading) return <ActivityIndicator style={{ marginTop: 24 }} />;
   if (!bid) return <Text style={[ui.muted, { padding: 16 }]}>보드가 없습니다.</Text>;
   const cols = board.data?.columns.slice().sort((a, b) => a.sortOrd - b.sortOrd) ?? [];
+  // 세로 폰은 컬럼 1개씩 페이징, 가로·태블릿은 300 폭 컬럼을 나란히 보여 주고 자유 스크롤
+  const perView = Math.max(1, Math.floor(width / 300));
+  const colWidth = width / Math.min(perView, Math.max(cols.length, 1));
 
   return (
     <View style={{ flex: 1 }}>
@@ -159,9 +162,9 @@ function BoardTab({ projectId, nav }: { projectId: string; nav: Nav }) {
           {boards.data!.map((b) => <Chip key={b.id} label={b.boardNm} on={bid === b.id} onPress={() => setBoardId(b.id)} />)}
         </ScrollView>
       )}
-      <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false}>
+      <ScrollView horizontal pagingEnabled={perView === 1} showsHorizontalScrollIndicator={perView > 1}>
         {cols.map((c) => (
-          <ScrollView key={c.id} style={{ width }} contentContainerStyle={{ padding: 12, gap: 8 }}>
+          <ScrollView key={c.id} style={{ width: colWidth }} contentContainerStyle={{ padding: 12, gap: 8 }}>
             <View style={ui.between}>
               <Text style={[ui.h2, { color: c.colorCd ?? colors.text }]}>{c.columnNm}</Text>
               <Text style={[ui.muted, c.wipLimit && c.issues.length > c.wipLimit ? { color: colors.danger } : null]}>
@@ -183,18 +186,14 @@ function BoardTab({ projectId, nav }: { projectId: string; nav: Nav }) {
           </ScrollView>
         ))}
       </ScrollView>
-      <Modal visible={!!moving} transparent animationType="slide" onRequestClose={() => setMoving(null)}>
-        <Pressable style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.35)' }} onPress={() => setMoving(null)}>
-          <View style={[ui.card, { borderBottomLeftRadius: 0, borderBottomRightRadius: 0, paddingBottom: 32 }]}>
+      <Overlay bottom visible={!!moving} onClose={() => setMoving(null)}>
             <Text style={ui.h2}>{moving?.issueKey} 이동</Text>
             {cols.map((c) => (
               <Pressable key={c.id} disabled={move.isPending} onPress={() => move.mutate(c.id)} style={{ paddingVertical: 12 }} accessibilityRole="button">
                 <Text style={[ui.text, c.issues.some((x) => x.id === moving?.id) && { color: colors.sub }]}>{c.columnNm}</Text>
               </Pressable>
             ))}
-          </View>
-        </Pressable>
-      </Modal>
+      </Overlay>
     </View>
   );
 }
@@ -247,9 +246,7 @@ function SprintsTab({ projectId, nav }: { projectId: string; nav: Nav }) {
           </View>
         ))}
       </View>
-      <Modal visible={!!completing} transparent animationType="fade" onRequestClose={() => setCompleting(null)}>
-        <View style={{ flex: 1, justifyContent: 'center', padding: 24, backgroundColor: 'rgba(0,0,0,0.4)' }}>
-          <View style={ui.card}>
+      <Overlay visible={!!completing} backdropClose={false} onClose={() => setCompleting(null)}>
             <Text style={ui.h2}>{completing?.sprintNm} 완료</Text>
             <Text style={ui.text}>미완료 이슈를 어디로 옮길까요?</Text>
             <Button title="백로그로" busy={complete.isPending} onPress={() => complete.mutate({ id: completing!.id })} />
@@ -258,9 +255,7 @@ function SprintsTab({ projectId, nav }: { projectId: string; nav: Nav }) {
                 onPress={() => complete.mutate({ id: completing!.id, nextSprintId: p.id })} />
             ))}
             <Button title="취소" variant="secondary" onPress={() => setCompleting(null)} />
-          </View>
-        </View>
-      </Modal>
+      </Overlay>
     </ScrollView>
   );
 }
